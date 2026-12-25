@@ -10,8 +10,10 @@ Verifies:
   Suite 3: Divergence-free relativistic Lorentz transport and sharp second-order O(eps^2)
            regularization-bias convergence between regularized and unregularized Vlasov-Maxwell
            (Theorem 2, resolving Lazarovici arXiv:1602.07251 Remark 5.4(2)).
-  Suite 4: Exact harmonic spherical-mean decomposition, spherical-shell solid-angle O(r_N^{-2})
-           supremum and O(r_N^{-1}) L^2-variance bounds, and spacetime-net Bernstein density
+  Suite 4: Exact harmonic spherical-mean decomposition, Glassey-Strauss initial
+           light-cone boundary identity (4.14) inside the shock shell ||x - q_0| - t| < r_N
+           for both static and relativistic moving charges, O(r_N^{-2}) supremum and
+           O(r_N^{-1}) L^2-variance bounds, and spacetime-net Bernstein density
            boundedness up to the sharp critical exponent gamma_* = 1/3 (Theorem 3).
   Suite 5: Six adversarial negative tamper controls confirming necessity of every structural
            hypothesis and sharpness of gamma_* = 1/3.
@@ -636,9 +638,123 @@ def run_suite_4():
         exact = 1.0 / (4.0 * math.pi * max(y_norm, t_val))
         assert abs(sph_mean - exact) < 1e-13, (y_norm, sph_mean, exact)
 
-    # 2. Check shell_kernel_value scaling:
-    # At fixed t = 1.0 >> r_N: sup_y S(1, y; r_N) ~ C_1 * r_N^{-1} (and sup_{t>0, y} S(t, y; r_N) <= C_2 * r_N^{-2},
-    # beating Lazarovici's O(t * r_N^{-3})!), and L^2 norm squared int_{R^3} S(1, |y|; r_N)^2 dy ~ C_3 * r_N^{-1}!
+    # 1b. Exact Glassey-Strauss initial light-cone boundary identity (4.14) inside the shock
+    #     shell ||x - q_0| - t| < r_N for both a static charge (v_0 = 0) and a uniformly
+    #     moving relativistic charge (p_0 = 0.75 e_3, v_0 = 0.6 e_3):
+    r_n_gs = 0.25
+    t_gs = 1.10
+
+    def chi_r2_gs(r2):
+        u = 1.0 - r2 / (r_n_gs * r_n_gs)
+        return 0.0 if u <= 0.0 else (105.0 / (32.0 * math.pi * (r_n_gs ** 3))) * (u * u)
+
+    def dchi_dz_gs(z_val, r2):
+        u = 1.0 - r2 / (r_n_gs * r_n_gs)
+        return 0.0 if u <= 0.0 else (-105.0 / (8.0 * math.pi * (r_n_gs ** 5))) * u * z_val
+
+    def cap_axisym(z_obs, tau, dz, fn_r2_mu):
+        if abs(dz - tau) >= r_n_gs:
+            return 0.0
+        mu_lo = max(-1.0, (dz * dz + tau * tau - r_n_gs * r_n_gs) / (2.0 * dz * tau))
+        if mu_lo >= 1.0:
+            return 0.0
+        return 0.5 * gl_integrate_1d(
+            lambda mu: fn_r2_mu(max(0.0, dz * dz + tau * tau - 2.0 * dz * tau * mu), mu),
+            mu_lo,
+            1.0,
+            panels=12,
+        )
+
+    max_static_gs_err = 0.0
+    min_static_no_bdry_err = 1e9
+    for delta_frac in (-0.6, -0.2, 0.0, 0.2, 0.6):
+        z_obs = t_gs + delta_frac * r_n_gs
+        r_cap = min(z_obs, r_n_gs)
+        enclosed_q = gl_integrate_1d(
+            lambda r: 4.0 * math.pi * (r * r) * chi_r2_gs(r * r), 0.0, r_cap, panels=12
+        )
+        e_coul_exact = enclosed_q / (4.0 * math.pi * z_obs * z_obs)
+        e_ext = (
+            gl_integrate_1d(
+                lambda tau: cap_axisym(z_obs, tau, z_obs, lambda r2, mu: chi_r2_gs(r2) * mu),
+                t_gs,
+                z_obs + r_n_gs,
+                panels=12,
+            )
+            if (z_obs + r_n_gs > t_gs)
+            else 0.0
+        )
+        e_shell = t_gs * cap_axisym(z_obs, t_gs, z_obs, lambda r2, mu: chi_r2_gs(r2) * mu)
+        e_0 = e_ext - e_shell
+        e_0_prime = t_gs * cap_axisym(z_obs, t_gs, z_obs, lambda r2, mu: chi_r2_gs(r2) * mu)
+        tau_lo_1 = max(0.0, z_obs - r_n_gs)
+        tau_hi_1 = min(t_gs, z_obs + r_n_gs)
+        e_1 = (
+            gl_integrate_1d(
+                lambda tau: cap_axisym(z_obs, tau, z_obs, lambda r2, mu: chi_r2_gs(r2) * mu),
+                tau_lo_1,
+                tau_hi_1,
+                panels=12,
+            )
+            if (tau_hi_1 > tau_lo_1)
+            else 0.0
+        )
+        max_static_gs_err = max(max_static_gs_err, abs((e_0 + e_0_prime + e_1) - e_coul_exact))
+        min_static_no_bdry_err = min(min_static_no_bdry_err, abs((e_0 + e_1) - e_coul_exact))
+    assert max_static_gs_err < 1e-13 and min_static_no_bdry_err > 0.03
+
+    p0_z = 0.75
+    v0_z = p0_z / math.sqrt(1.0 + p0_z * p0_z)  # v0 = 0.6
+    max_moving_gs_err = 0.0
+    min_moving_no_bdry_err = 1e9
+    for delta_frac in (-0.5, -0.2, 0.0, 0.2, 0.5):
+        z_obs = t_gs + delta_frac * r_n_gs
+        tau_lo = max(0.0, (z_obs - v0_z * t_gs - r_n_gs) / (1.0 - v0_z))
+        tau_hi = min(t_gs, (z_obs - v0_z * t_gs + r_n_gs) / (1.0 - v0_z))
+        e_ext = gl_integrate_1d(
+            lambda tau: cap_axisym(z_obs, tau, z_obs, lambda r2, mu: chi_r2_gs(r2) * mu),
+            t_gs,
+            z_obs + r_n_gs,
+            panels=12,
+        )
+        e_shell = t_gs * cap_axisym(z_obs, t_gs, z_obs, lambda r2, mu: chi_r2_gs(r2) * mu)
+        e_j0 = -t_gs * cap_axisym(z_obs, t_gs, z_obs, lambda r2, mu: chi_r2_gs(r2) * v0_z)
+        e_ret_kirch = gl_integrate_1d(
+            lambda tau: tau
+            * cap_axisym(
+                z_obs,
+                tau,
+                z_obs - v0_z * (t_gs - tau),
+                lambda r2, mu, tt=tau: -(1.0 - v0_z * v0_z)
+                * dchi_dz_gs(z_obs - tt * mu - v0_z * (t_gs - tt), r2),
+            ),
+            tau_lo,
+            tau_hi,
+            panels=16,
+        )
+        e_kirch = (e_ext - e_shell) + e_j0 + e_ret_kirch
+        e_0_gs = e_ext - e_shell
+        e_0p_gs = t_gs * cap_axisym(
+            z_obs, t_gs, z_obs, lambda r2, mu: chi_r2_gs(r2) * (mu - v0_z) / (1.0 - v0_z * mu)
+        )
+        e_1_gs = gl_integrate_1d(
+            lambda tau: cap_axisym(
+                z_obs,
+                tau,
+                z_obs - v0_z * (t_gs - tau),
+                lambda r2, mu: chi_r2_gs(r2)
+                * (1.0 - v0_z * v0_z)
+                * (mu - v0_z)
+                / ((1.0 - v0_z * mu) ** 2),
+            ),
+            tau_lo,
+            tau_hi,
+            panels=16,
+        )
+        max_moving_gs_err = max(max_moving_gs_err, abs((e_0_gs + e_0p_gs + e_1_gs) - e_kirch))
+        min_moving_no_bdry_err = min(min_moving_no_bdry_err, abs((e_0_gs + e_1_gs) - e_kirch))
+    assert max_moving_gs_err < 1e-13 and min_moving_no_bdry_err > 0.08
+    # 2. Check shell_kernel_value scaling (covering both K_shell^N and K_{E/B, bdry}^N):
     t_fixed = 1.0
     sup_scaled = []
     var_scaled = []
@@ -712,7 +828,8 @@ def run_suite_4():
         assert bridge_err < 1e-2 * (n_test ** (-1.0 / 3.0)), (gamma_test, bridge_err)
 
     print(
-        f"  [PASS] Harmonic spherical mean exact; shell sup*r_N^2={sup_scaled[-1]:.5f}, "
+        f"  [PASS] Harmonic spherical mean & GS boundary identity exact (static err={max_static_gs_err:.2e}, "
+        f"moving v=0.6 err={max_moving_gs_err:.2e}); shell sup*r_N^2={sup_scaled[-1]:.5f}, "
         f"shell L^2_var*r_N={var_scaled[-1]:.5f}; smeared densities at gamma=0.22 (>1/12): "
         f"{[round(d, 4) for d in densities]} (true C0=0.1250); 4D grid bridge verified"
     )
