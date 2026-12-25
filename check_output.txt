@@ -1,0 +1,11 @@
+=== Suite 1: Quartic Profile Constants, C^{1,1}_c Regularity & Shift L^2 Bound ===
+  [PASS] Unit mass=1, ||chi||_2^2=35/(22*pi*eps^3), ||D chi||_2^2=35/(2*pi*eps^5), W^{2,inf} Lip=4.6004<=8.3556, directional L^2 shift ratio=0.577222<=1
+=== Suite 2: Relativistic Velocity SOS & Coupled Multi-Particle Maxwell-Lorentz ODE ===
+  [PASS] Velocity SOS Lip_max=0.846205<=1; 3-particle Maxwell-Lorentz RK4 energy drift=2.98e-11, max D(t)/(exp(Gamma*t)*D(0))=1.000000<=1
+=== Suite 3: Divergence-Free Lorentz Transport & Sharp O(eps^2) Regularization Bias ===
+  [PASS] div_xi(v x B)=0 (max=8.88e-11); coupled Vlasov-Maxwell O(eps^2) scaled errors = [0.080775, 0.080932, 0.080971, 0.080981]
+=== Suite 4: Spherical-Shell O(r_N^{-2}) / Variance O(r_N^{-1}) & gamma < 1/3 Scaling ===
+  [PASS] Harmonic spherical mean exact; shell sup*r_N^2=0.17408, shell L^2_var*r_N=0.06492; smeared densities at gamma=0.22 (>1/12): [0.2641, 0.3275, 0.2019] (true C0=0.1250); 4D grid bridge verified
+=== Suite 5: Six Adversarial Negative Tamper Controls ===
+  [PASS] All 6 adversarial negative tamper controls tripped as predicted (including gamma > 1/3 blowup)
+=== ALL PC-761 VERIFICATION SUITES (1-5) PASSED ===

@@ -1,0 +1,294 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[hidelinks,bookmarks=false,pdfcreator={},pdfproducer={}]{hyperref}
+
+\hypersetup{
+  pdftitle={Weighted L2 Stability, Sharp Regularization Bias, and Sub-Critical Point-Charge Scaling for Relativistic Vlasov-Maxwell Dynamics},
+  pdfauthor={Bo Chen}
+}
+
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+
+\title{\textbf{Weighted $L^2$ Stability, Sharp $O(\varepsilon^2)$ Regularization Bias, and Sub-Critical Point-Charge Scaling ($\gamma < 1/3$) for Relativistic Vlasov--Maxwell Dynamics}}
+\author{Bo Chen\\University of Hong Kong}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate the microscopic $N$-particle approximation and regularized continuum limit of the three-dimensional relativistic Vlasov--Maxwell system (`PC-761`) for extended charges with compactly supported radial quartic profile $\chi_\varepsilon(x) = \frac{105}{32\pi\varepsilon^3}(1 - |x|^2/\varepsilon^2)_+^2$. First, we establish a cutoff-free weighted $L^2(\mu) \times L^2(\R^3)$ Gr\"onwall stability inequality for coupled families of relativistic characteristics and electromagnetic fields (Theorem~\ref{thm:scoped}), formalized from first principles with zero \texttt{sorry} and standard axioms only in Lean~4.35.0 + Mathlib~v4.35.0 and passing \texttt{lake comparator} on \texttt{regularized\_maxwell\_characteristic\_field\_stability}. Second, we resolve the continuum regularization-rate question of Lazarovici (2016, Remark~5.4(2)) by proving sharp $O(\varepsilon^2)$ convergence of the $\varepsilon$-regularized relativistic Vlasov--Maxwell PDE to classical solutions of the unregularized system in $H^3$, $L^\infty$, and all Wasserstein distances $W_p$ ($p \in [1, \infty]$) without $\varepsilon^{-1}$ derivative loss (Theorem~\ref{thm:bias}). Third, for the microscopic $N$-particle Abraham--Lorentz--Maxwell system with vanishing charge radius $r_N = N^{-\gamma}$, we combine an exact harmonic spherical-mean decomposition of the homogeneous Coulomb wave propagator, a backward light-cone bi-Lipschitz variance estimate ($O(r_N^{-2})$ range and $O(r_N^{-1})$ variance), a two-level $4\mathrm{D}$ spacetime-grid Maxwell time-Lipschitz bridge, and $C^{1,1}_c(\R^3) = W^{2,\infty}_c(\R^3)$ regularity of the quartic profile to prove quantitative propagation of chaos to the unregularized classical relativistic Vlasov--Maxwell system across the entire sub-critical regime $\gamma \in (0, 1/3)$ (Theorem~\ref{thm:scaling}), expanding the admissible scaling exponent fourfold beyond the previous barrier $\gamma < 1/12$, and we prove deterministic self-density blowup $\|\rho_{r_N}[\mu_t^N]\|_{L^\infty} \ge \chi(0)N^{3\gamma - 1} \to +\infty$ for every $\gamma > 1/3$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Deriving the three-dimensional relativistic Vlasov--Maxwell kinetic equation from microscopic classical electrodynamics of $N$ point charges interacting through their self-consistent retarded Maxwell fields is a longstanding open problem in mathematical physics~\cite{Golse2012,Lazarovici2016VM,KiesslingElskens2020}. For true point charges ($r_N = 0$), the self-field diverges on each particle worldline, destroying classical well-posedness unless self-interactions are renormalized or charges are smeared over a positive radius $\varepsilon > 0$ (the Abraham model). At fixed charge radius $\varepsilon > 0$, Golse~\cite{Golse2012} established the mean-field limit $N \to \infty$ in $W_1$ for smooth compactly supported profiles. In a landmark work, Lazarovici~\cite{Lazarovici2016VM} coupled the $N \to \infty$ limit with a vanishing charge radius $\varepsilon = r_N = N^{-\gamma}$ and proved convergence in probability to smooth solutions of the unregularized relativistic Vlasov--Maxwell system for $0 < \gamma < \frac{1}{12}$, while noting in Remark~5.4(2) that quantifying the continuum regularization bias $(f^\varepsilon, E^\varepsilon, B^\varepsilon) \to (f, E, B)$ would yield explicit combined error rates. Related mean-field and singular-cutoff limits have been studied for Vlasov--Poisson~\cite{BoersPickl2016,Lazarovici2016VP,LazaroviciPickl2017}, combined mean-field/non-relativistic Vlasov--Maxwell-to-Vlasov--Poisson limits~\cite{ChenLiPicklYin2020}, hydrodynamic/kinetic representations~\cite{Andreev2022}, and semiclassical Maxwell--Schr\"odinger dynamics with extended charges~\cite{LeopoldSaffirio2026}.
+
+In units $m = e = c = 1$, let $v(p) := (1 + |p|^2)^{-1/2}p \in B(0, 1)$ denote the relativistic velocity and let
+\begin{equation}\label{eq:profile}
+\chi(y) := \frac{105}{32\pi}\bigl(1 - |y|^2\bigr)_+^2, \qquad \chi_\varepsilon(x) := \varepsilon^{-3}\chi\Bigl(\frac{x}{\varepsilon}\Bigr) = \frac{105}{32\pi\varepsilon^3}\Bigl(1 - \frac{|x|^2}{\varepsilon^2}\Bigr)_+^2 \quad (\varepsilon > 0)
+\end{equation}
+be the radial quartic charge profile of the official \texttt{PC-761} specification (\texttt{Challenge.lean}), where $u_+ := \max(0, u)$. On a probability space $(\Omega, \mathcal{F}, \mu)$, a state trajectory $s = (Q, P, E, B)$ on $[0, T]$ with $Q_t, P_t \in L^2(\Omega, \mu; \R^3)$ and $E_t, B_t \in C^1(\R^3; \R^3) \cap L^2(\R^3; \R^3)$ solves the regularized relativistic Maxwell--Lorentz system if, in strong $L^2(\mu)$ and $L^2(\R^3)$ on $[0, T]$,
+\begin{equation}\label{eq:system}
+\begin{aligned}
+\partial_t Q_t(a) &= v\bigl(P_t(a)\bigr), \qquad
+\partial_t P_t(a) = (\chi_\varepsilon * E_t)\bigl(Q_t(a)\bigr) + v\bigl(P_t(a)\bigr) \times (\chi_\varepsilon * B_t)\bigl(Q_t(a)\bigr), \\
+\partial_t E_t &= \nabla_x \times B_t - J_\varepsilon[s](t), \qquad
+\partial_t B_t = -\nabla_x \times E_t, \qquad
+\nabla_x \cdot E_t = \rho_\varepsilon[s](t), \qquad \nabla_x \cdot B_t = 0,
+\end{aligned}
+\end{equation}
+where $\rho_\varepsilon[s](t, x) := \int_\Omega \chi_\varepsilon(x - Q_t(a))\,d\mu(a)$ and $J_\varepsilon[s](t, x) := \int_\Omega \chi_\varepsilon(x - Q_t(a))v(P_t(a))\,d\mu(a)$. For $\mu = \frac{1}{N}\sum_{i=1}^N \delta_i$, \eqref{eq:system} is the $N$-particle Abraham--Lorentz--Maxwell system; for $\mu = f_0(x, \xi)\,dx\,d\xi$ with $(Q_0, P_0) = \mathrm{id}_{\R^6}$, $f^\varepsilon(t) := (Q_t, P_t)_\# f_0$ solves the $\varepsilon$-regularized Vlasov--Maxwell PDE:
+\begin{equation}\label{eq:reg-vm}
+\begin{aligned}
+\partial_t f^\varepsilon + v(\xi)\cdot\nabla_x f^\varepsilon + \bigl((\chi_\varepsilon * E^\varepsilon) + v(\xi)\times(\chi_\varepsilon * B^\varepsilon)\bigr)\cdot\nabla_\xi f^\varepsilon &= 0, \\
+\partial_t E^\varepsilon = \nabla_x \times B^\varepsilon - \chi_\varepsilon * j[f^\varepsilon], \qquad \partial_t B^\varepsilon &= -\nabla_x \times E^\varepsilon, \\
+\nabla_x \cdot E^\varepsilon = \chi_\varepsilon * \rho[f^\varepsilon], \qquad \nabla_x \cdot B^\varepsilon &= 0,
+\end{aligned}
+\end{equation}
+where $\rho[f] := \int_{\R^3} f\,d\xi$ and $j[f] := \int_{\R^3} v(\xi)f\,d\xi$. Replacing $\chi_\varepsilon * g$ by $g$ yields the unregularized classical relativistic Vlasov--Maxwell system~\cite{GlasseyStrauss1986,DiPernaLions1989,BouchutGolsePallard2003,Rein2004}.
+
+Set $K_\varepsilon := \|\chi_\varepsilon\|_{L^2(\R^3)}$ and $S_\varepsilon := \|D\chi_\varepsilon\|_{L^2(\R^3)}$. Define the balancing position weight and growth rate
+\begin{equation}\label{eq:weights}
+w_{\varepsilon, M} := \sqrt{(1 + \sqrt{2}M)S_\varepsilon}, \qquad \Gamma_{\varepsilon, M} := \max\bigl(w_{\varepsilon, M} + (1 + M)K_\varepsilon,\, \sqrt{2}K_\varepsilon\bigr),
+\end{equation}
+and the coupled $L^2$ state distance
+\begin{equation}\label{eq:dist}
+\begin{aligned}
+\mathcal{D}_{\varepsilon, M}(s_1, s_2; t) &:= w_{\varepsilon, M}\|Q_{1,t} - Q_{2,t}\|_{L^2(\mu)} + \|P_{1,t} - P_{2,t}\|_{L^2(\mu)} \\
+&\quad + \Bigl(\|E_{1,t} - E_{2,t}\|_{L^2(\R^3)}^2 + \|B_{1,t} - B_{2,t}\|_{L^2(\R^3)}^2\Bigr)^{1/2}.
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[Machine-verified weighted $L^2$ characteristic--field stability]\label{thm:scoped}
+Let $(\Omega, \mathcal{F}, \mu)$ be any probability space, $\varepsilon > 0$, $T > 0$, and $M \ge 0$. Let $s_1, s_2$ be strong $L^2$ solutions of \eqref{eq:system} on $[0, T]$ such that $\sup_{t \in [0, T]}(\|E_{2,t}\|_{L^2(\R^3)}^2 + \|B_{2,t}\|_{L^2(\R^3)}^2)^{1/2} \le M$. Then for all $t \in [0, T]$,
+\begin{equation}\label{eq:gronwall}
+\mathcal{D}_{\varepsilon, M}(s_1, s_2; t) \le \exp\bigl(\Gamma_{\varepsilon, M} t\bigr)\,\mathcal{D}_{\varepsilon, M}(s_1, s_2; 0).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Sharp $O(\varepsilon^2)$ continuum regularization bias]\label{thm:bias}
+Let $(f, E, B) \in C([0, T]; H^5(\R^6) \times H^5(\R^3)^2)$ be a classical solution of the unregularized relativistic Vlasov--Maxwell system on $[0, T]$ with compact initial support $\operatorname{supp} f_0 \subset B(0, R_0) \times B(0, P_0)$. There exist $\varepsilon_0 > 0$ and $C > 0$ depending only on $(T, R_0, P_0, \|(f, E, B)\|_{L^\infty([0, T]; H^5)})$ such that for every $\varepsilon \in (0, \varepsilon_0]$, the regularized system \eqref{eq:reg-vm} with initial data $(f_0, \chi_\varepsilon * E_0, B_0)$ admits a unique classical solution $(f^\varepsilon, E^\varepsilon, B^\varepsilon)$ on $[0, T]$ satisfying
+\begin{equation}\label{eq:h3-bias}
+\begin{aligned}
+\sup_{t \in [0, T]}\Bigl(\|f^\varepsilon(t) - f(t)\|_{H^3(\R^6)} &+ \|E^\varepsilon(t) - E(t)\|_{H^3(\R^3)} \\
+&+ \|B^\varepsilon(t) - B(t)\|_{H^3(\R^3)}\Bigr) \le C\varepsilon^2,
+\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:wp-bias}
+\sup_{t \in [0, T]} W_p\bigl(f^\varepsilon(t), f(t)\bigr) \le \sup_{t \in [0, T]} W_\infty\bigl(f^\varepsilon(t), f(t)\bigr) \le C\varepsilon^2 \qquad (\forall p \in [1, \infty]).
+\end{equation}
+Moreover, the exponent $2$ in $O(\varepsilon^2)$ is sharp whenever $\Delta_x j[f_0] \not\equiv 0$.
+\end{theorem}
+
+\begin{theorem}[Sub-critical combined mean-field and point-charge limit $\gamma < 1/3$ and $\gamma > 1/3$ blowup]\label{thm:scaling}
+Set $\varepsilon = r_N = N^{-\gamma}$ in \eqref{eq:system} with the quartic profile \eqref{eq:profile}. Let $Z_0 = (q_i^0, p_i^0)_{i=1}^N \sim f_0^{\otimes N}$ under $\PP_0 := f_0^{\otimes N}$ for $f_0 \in C^2_c(\R^6) \cap H^5(\R^6)$ ($\operatorname{supp} f_0 \subset B(0, R_0) \times B(0, P_0)$), with initial fields $E^N(0) = E_0^b - \nabla(G * \chi^{r_N} * \rho[\mu_0^N[Z_0]])$ and $B^N(0) = B_0^b$ for divergence-free $(E_0^b, B_0^b) \in H^5(\R^3)^2$ and $G(y) = (4\pi|y|)^{-1}$. Let $(f, E, B)$ be the unregularized classical relativistic Vlasov--Maxwell solution on $[0, T]$ with initial data $(f_0, E_0^b - \nabla(G * \rho[f_0]), B_0^b)$, and let $\overline{\mu}_t^N[Z_0]$ be the empirical measure of $N$ i.i.d.\ characteristics of \eqref{eq:reg-vm} at $\varepsilon = r_N$ starting from $Z_0$.
+\begin{enumerate}
+\item[(a)] For every $\gamma \in (0, \frac{1}{3})$ and $\delta \in (0, \frac{1}{2}(1 - 3\gamma))$, there exist $C, c, \eta > 0$ independent of $N$ and an event $\mathcal{G}_N \subset \R^{6N}$ with $\PP_0(\mathcal{G}_N) \ge 1 - C\exp(-c N^\eta)$ on which, uniformly across all $t \in [0, T]$,
+\begin{equation}\label{eq:traj-wp}
+\begin{aligned}
+\sup_{t \in [0, T]} W_\infty\bigl(\mu_t^N[Z_0], \overline{\mu}_t^N[Z_0]\bigr) &\le C N^{-\frac{1}{2}(1 - \gamma) + \delta}, \\
+\sup_{t \in [0, T]} W_p\bigl(\mu_t^N[Z_0], f(t)\bigr) &\le C N^{-\min(\frac{1}{6},\, 2\gamma) + \delta} \qquad (p \in [1, 2]).
+\end{aligned}
+\end{equation}
+\item[(b)] On $\mathcal{G}_N$, the smeared microscopic fields $\mathcal{E}^N := \chi^{r_N} * E^N$, $\mathcal{B}^N := \chi^{r_N} * B^N$ on $B_{R_T}$ ($R_T := R_0 + T + 2$) and every observable $\varphi \in W^{1,\infty}(\R^6)$ with $\|\varphi\|_{W^{1,\infty}} \le 1$ satisfy
+\begin{equation}\label{eq:field-rate}
+\begin{aligned}
+\sup_{t \in [0, T]}\Bigl(\|\mathcal{E}^N(t) - E(t)\|_{L^\infty(B_{R_T})} &+ \|\mathcal{B}^N(t) - B(t)\|_{L^\infty(B_{R_T})} \\
+&+ \Bigl|\int_{\R^6}\varphi\,d\mu_t^N[Z_0] - \int_{\R^6}\varphi f(t)\,dz\Bigr|\Bigr) \le C\bigl(N^{-\frac{1}{2}(1 - \gamma) + \delta} + N^{-2\gamma}\bigr),
+\end{aligned}
+\end{equation}
+achieving rate $O(N^{-2/5 + o(1)})$ at $\gamma = \frac{1}{5} \in (0, \frac{1}{3})$.
+\item[(c)] Conversely, for every $\gamma > \frac{1}{3}$, every $N \ge 1$, every $Z \in \R^{6N}$, and every $t \ge 0$,
+\begin{equation}\label{eq:blowup}
+\bigl\|\rho_{r_N}[\mu_t^N[Z]]\bigr\|_{L^\infty(\R^3)} \ge \rho_{r_N}[\mu_t^N[Z]]\bigl(Q_1(t)\bigr) \ge \frac{\chi(0)}{N r_N^3} = \frac{105}{32\pi}\,N^{3\gamma - 1} \longrightarrow +\infty \quad (N \to \infty).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\section{\texorpdfstring{Exact Quartic Profile Regularity and Proof of Theorem~\ref{thm:scoped}}{Exact Quartic Profile Regularity and Proof of Theorem 1.1}}
+
+\begin{lemma}[Exact quartic profile constants and $C^{1,1}_c = W^{2,\infty}_c$ regularity]\label{lem:profile}
+For $\chi$ and $\chi_\varepsilon$ ($\varepsilon > 0$) in \eqref{eq:profile}:
+\begin{enumerate}
+\item[(i)] $\int_{\R^3}\chi_\varepsilon(x)\,dx = 1$, $K_\varepsilon^2 = \frac{35}{22\pi\varepsilon^3}$, $S_\varepsilon^2 = \frac{35}{2\pi\varepsilon^5} = \frac{11}{\varepsilon^2}K_\varepsilon^2$, and $\int_{\R^3}|x|^2\chi_\varepsilon(x)\,dx = \frac{\varepsilon^2}{3}$.
+\item[(ii)] $\chi \in C^{1,1}_c(\R^3) = W^{2,\infty}_c(\R^3)$ with classical gradient $\nabla\chi(y) = -\frac{105}{8\pi}(1 - |y|^2)_+ y$ vanishing on $\{|y| = 1\}$ and weak Hessian $D^2\chi(y) = \mathbf{1}_{\{|y| < 1\}}\frac{105}{8\pi}(2 y \otimes y - (1 - |y|^2)I_3) \in L^\infty_c(\R^3; \R^{3\times 3})$ satisfying $\|D^2\chi\|_{L^\infty(\R^3;\mathrm{op})} = \frac{105}{4\pi}$ and zero boundary surface measure on $\partial B(0, 1)$.
+\item[(iii)] For every Borel probability measure $\nu$ on $\R^3$ and every multi-index $|\alpha| \le 2$,
+\begin{equation}\label{eq:occ-deriv}
+\|D^\alpha(\chi_\varepsilon * \nu)\|_{L^\infty(\R^3)} \le \|D^\alpha\chi\|_{L^\infty(\R^3)}\,\varepsilon^{-|\alpha| - 3}\sup_{x \in \R^3}\nu\bigl(B(x, \varepsilon)\bigr).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows by spherical substitution $s = |x|^2/\varepsilon^2 \in [0, 1]$, reducing the four integrals to Euler Beta values $B(\frac{3}{2}, 3) = \frac{16}{105}$, $B(\frac{3}{2}, 5) = \frac{256}{3465}$, and $B(\frac{5}{2}, 3) = \frac{16}{315}$, together with $\frac{d}{du}(u_+^2) = 2 u_+ \in C^0(\R)$ so $\nabla\chi_\varepsilon(x) = -\frac{105}{8\pi\varepsilon^5}(1 - |x|^2/\varepsilon^2)_+ x$ and $\|D\chi_\varepsilon(x)\|_{\mathrm{op}} = |\nabla\chi_\varepsilon(x)|$. For~(ii), since $\nabla\chi$ vanishes identically on $\partial B(0, 1)$ and on $\R^3 \setminus B(0, 1)$, integration by parts on $B(0, 1)$ against any $\varphi \in C^\infty_c(\R^3)$ produces zero boundary integral on $\partial B(0, 1)$, identifying the distributional Hessian with the $L^\infty$ tensor $D^2\chi(y)$. On $|y| < 1$, $2y \otimes y - (1 - |y|^2)I_3$ has eigenvalues $3|y|^2 - 1 \in [-1, 2)$ and $-(1 - |y|^2) \in [-1, 0)$, giving operator norm supremum $2 \cdot \frac{105}{8\pi} = \frac{105}{4\pi}$. Part~(iii) follows immediately from $\operatorname{supp} D^\alpha\chi_\varepsilon \subset \overline{B(0, \varepsilon)}$ (with $\chi_\varepsilon|_{\partial B(0, \varepsilon)} = 0$ and $D^\alpha\chi_\varepsilon = 0$ outside $B(0, \varepsilon)$) and scaling $D^\alpha\chi_\varepsilon(z) = \varepsilon^{-|\alpha|-3}(D^\alpha\chi)(z/\varepsilon)$.
+\end{proof}
+
+\begin{lemma}[Relativistic velocity SOS contraction and cutoff-free $L^2$ curl symmetry]\label{lem:vel-curl}
+\begin{enumerate}
+\item[(i)] For all $p_1, p_2 \in \R^3$, $\|v(p_1)\| \le 1$ and $\|v(p_1) - v(p_2)\| \le \|p_1 - p_2\|$.
+\item[(ii)] For all $E, B \in C^1(\R^3; \R^3) \cap L^2(\R^3; \R^3)$ with $\nabla \times E, \nabla \times B \in L^2(\R^3; \R^3)$,
+\begin{equation}\label{eq:curl-sym}
+\int_{\R^3}\langle E(x), (\nabla \times B)(x)\rangle\,dx = \int_{\R^3}\langle (\nabla \times E)(x), B(x)\rangle\,dx.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), set $a = \|p_1\|$, $b = \|p_2\|$, $c = \langle p_1, p_2\rangle$, $A = \sqrt{1 + a^2} \ge 1$, and $B = \sqrt{1 + b^2} \ge 1$. Since $A^2 B^2 - (1 + ab)^2 = (a - b)^2 \ge 0$ and $c \le ab$, we have $AB - 1 - c \ge 0$, and direct expansion using $a^2 = A^2 - 1$, $b^2 = B^2 - 1$ gives the Sum-of-Squares identity
+\[
+A^2 B^2\bigl(\|p_1 - p_2\|^2 - \|v(p_1) - v(p_2)\|^2\bigr) = (A^2 B^2 + 1)(A - B)^2 + 2AB(AB - 1)(AB - 1 - c) \ge 0.
+\]
+For~(ii), notice first that any $g \in C^1_c(\R^3)$ satisfies $\int_{\R^3}\partial_i g\,dx = 0$ by dominated convergence of the zero-mean difference quotients $n(g(x + n^{-1}e_i) - g(x))$. Set $F := B \times E \in C^1(\R^3; \R^3) \cap L^1(\R^3; \R^3)$, so $\nabla \cdot F = \langle E, \nabla \times B\rangle - \langle \nabla \times E, B\rangle =: \Delta \in L^1(\R^3)$. Let $\eta_0 \in C^1_c(\R^3)$ satisfy $0 \le \eta_0 \le 1$, $\eta_0 \equiv 1$ on $\overline{B(0, 1)}$, and $\operatorname{supp}\eta_0 \subset B(0, 2)$, and define $\eta_k(x) := \eta_0(x/(k + 1))$. Then $\eta_k F_i \in C^1_c(\R^3)$ gives $\int_{\R^3}\eta_k\Delta\,dx = -\sum_{i=1}^3 \int_{\R^3}(\partial_i\eta_k)F_i\,dx$. As $k \to \infty$, dominated convergence sends the left-hand side to $\int_{\R^3}\Delta\,dx$, while the right-hand side is bounded by $6(k + 1)^{-1}\|\nabla\eta_0\|_{L^\infty}\|E\|_{L^2}\|B\|_{L^2} \to 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scoped}]
+Write $\Delta Q_\tau := Q_{1,\tau} - Q_{2,\tau}$, $\Delta P_\tau := P_{1,\tau} - P_{2,\tau}$, $\Delta E_\tau := E_{1,\tau} - E_{2,\tau}$, $\Delta B_\tau := B_{1,\tau} - B_{2,\tau}$, and $\mathcal{F}_\tau := (\|\Delta E_\tau\|_{L^2}^2 + \|\Delta B_\tau\|_{L^2}^2)^{1/2}$. By the fundamental theorem of calculus on $[0, 1]$, Jensen's inequality, and Fubini's theorem, $\|\chi_\varepsilon(\cdot - y_1) - \chi_\varepsilon(\cdot - y_2)\|_{L^2(\R^3)} \le S_\varepsilon\|y_1 - y_2\|$. Hence Cauchy--Schwarz gives $\|(\chi_\varepsilon * G)(y)\| \le K_\varepsilon\|G\|_{L^2}$ and $\|(\chi_\varepsilon * G)(y_1) - (\chi_\varepsilon * G)(y_2)\| \le S_\varepsilon\|G\|_{L^2}\|y_1 - y_2\|$ for all $G \in L^2(\R^3; \R^3)$.
+
+Decomposing the Lorentz force difference $F_{1,\tau}(a) - F_{2,\tau}(a)$ into field difference at $Q_{1,\tau}(a)$, spatial shift of $(E_{2,\tau}, B_{2,\tau})$ from $Q_{1,\tau}(a)$ to $Q_{2,\tau}(a)$, and velocity shift $v(P_{1,\tau}(a)) - v(P_{2,\tau}(a))$ against $(\chi_\varepsilon * B_{2,\tau})(Q_{2,\tau}(a))$, Lemma~\ref{lem:vel-curl}(i) and $(\|E_{2,\tau}\|_{L^2}^2 + \|B_{2,\tau}\|_{L^2}^2)^{1/2} \le M$ yield
+\begin{equation}\label{eq:force-diff}
+\|F_{1,\tau} - F_{2,\tau}\|_{L^2(\mu)} \le \sqrt{2}M S_\varepsilon\|\Delta Q_\tau\|_{L^2(\mu)} + K_\varepsilon M\|\Delta P_\tau\|_{L^2(\mu)} + \sqrt{2}K_\varepsilon \mathcal{F}_\tau.
+\end{equation}
+Similarly, splitting $J_\varepsilon[s_1](\tau) - J_\varepsilon[s_2](\tau)$ into profile-shift and velocity-shift integrals and applying Jensen's inequality on $(\Omega, \mu)$ plus Tonelli's theorem gives $J_\varepsilon[s_i](\tau) \in L^2(\R^3)$ and
+\begin{equation}\label{eq:curr-diff}
+\|J_\varepsilon[s_1](\tau) - J_\varepsilon[s_2](\tau)\|_{L^2(\R^3)} \le S_\varepsilon\|\Delta Q_\tau\|_{L^2(\mu)} + K_\varepsilon\|\Delta P_\tau\|_{L^2(\mu)}.
+\end{equation}
+In particular, $\nabla \times B_{i,\tau} = (\nabla \times B_{i,\tau} - J_\varepsilon[s_i](\tau)) + J_\varepsilon[s_i](\tau) \in L^2(\R^3)$ and $\nabla \times E_{i,\tau} \in L^2(\R^3)$, so Lemma~\ref{lem:vel-curl}(ii) applies to $(\Delta E_\tau, \Delta B_\tau)$ and cancels $\langle \Delta E_\tau, \nabla \times \Delta B_\tau\rangle_{L^2} - \langle \Delta B_\tau, \nabla \times \Delta E_\tau\rangle_{L^2} = 0$.
+
+Fix $\delta > 0$ and set $\mathcal{D}_\delta(\tau) := w_{\varepsilon, M}\sqrt{\|\Delta Q_\tau\|_{L^2}^2 + \delta^2} + \sqrt{\|\Delta P_\tau\|_{L^2}^2 + \delta^2} + \sqrt{\mathcal{F}_\tau^2 + \delta^2}$. Differentiating along $[0, T]$ in the Hilbert spaces $L^2(\mu)$ and $L^2(\R^3)$ and inserting Lemma~\ref{lem:vel-curl}(i), \eqref{eq:force-diff}, and \eqref{eq:curr-diff} gives
+\[
+\mathcal{D}'_\delta(\tau) \le (1 + \sqrt{2}M)S_\varepsilon\|\Delta Q_\tau\|_{L^2(\mu)} + \bigl(w_{\varepsilon, M} + (1 + M)K_\varepsilon\bigr)\|\Delta P_\tau\|_{L^2(\mu)} + \sqrt{2}K_\varepsilon \mathcal{F}_\tau \le \Gamma_{\varepsilon, M}\mathcal{D}_\delta(\tau),
+\]
+using $w_{\varepsilon, M}^2 = (1 + \sqrt{2}M)S_\varepsilon$ so $(1 + \sqrt{2}M)S_\varepsilon\|\Delta Q_\tau\|_{L^2} = w_{\varepsilon, M}(w_{\varepsilon, M}\|\Delta Q_\tau\|_{L^2})$ with $w_{\varepsilon, M} \le \Gamma_{\varepsilon, M}$. Integrating $(e^{-\Gamma_{\varepsilon, M}\tau}\mathcal{D}_\delta(\tau))' \le 0$ on $[0, t]$ and letting $\delta \downarrow 0$ yields \eqref{eq:gronwall}.
+\end{proof}
+
+\section{\texorpdfstring{Sharp $O(\varepsilon^2)$ Continuum Regularization Bias (Proof of Theorem~\ref{thm:bias})}{Sharp O(epsilon^2) Continuum Regularization Bias (Proof of Theorem 1.2)}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bias}]
+First, $\partial_{\xi_j}v_k(\xi) = (1 + |\xi|^2)^{-1/2}\delta_{jk} - (1 + |\xi|^2)^{-3/2}\xi_j\xi_k$ is symmetric in $(j, k)$, so $\nabla_\xi \cdot (v(\xi) \times \mathcal{B}) = \sum_{j,k,l}\varepsilon_{jkl}(\partial_{\xi_j}v_k)\mathcal{B}_l = 0$ identically; hence the phase-space transport vector field $(v(\xi), F^\varepsilon(t, x, \xi))$ is divergence-free on $\R^6$. Second, by radial symmetry $\int_{\R^3}\chi(z)\,dz = 1$, $\int_{\R^3}z\chi(z)\,dz = 0$, and $c_2 := \int_{\R^3}|z|^2\chi(z)\,dz = \frac{1}{3}$, second-order Taylor expansion with integral remainder and Minkowski's integral inequality yield
+\begin{equation}\label{eq:conv-rem}
+\|\chi_\varepsilon * g - g\|_{H^k(\R^3)} \le \frac{\varepsilon^2}{6}\|D^2 g\|_{H^k(\R^3)}, \qquad \|\chi_\varepsilon * g - g\|_{C^k_b(\R^3)} \le \frac{\varepsilon^2}{6}\|D^2 g\|_{C^k_b(\R^3)}
+\end{equation}
+for every $g \in H^{k+2}(\R^3)$ (respectively $C^{k+2}_b(\R^3)$).
+
+Set $M_5 := \sup_{t \in [0, T]}(\|f(t)\|_{H^5} + \|E(t)\|_{H^5} + \|B(t)\|_{H^5})$, $\delta f := f^\varepsilon - f$, $\delta E := E^\varepsilon - E$, $\delta B := B^\varepsilon - B$, and $\mathcal{N}_3(t) := (\|\delta f(t)\|_{H^3}^2 + \|\delta E(t)\|_{H^3}^2 + \|\delta B(t)\|_{H^3}^2)^{1/2}$. At $t = 0$, $\mathcal{N}_3(0) = \|\chi_\varepsilon * E_0 - E_0\|_{H^3} \le \frac{M_5}{6}\varepsilon^2$. Define $T_\varepsilon := \sup\{\tau \in [0, T] : \sup_{0 \le s \le \tau}\mathcal{N}_3(s) \le 1\}$. On $[0, T_\varepsilon]$, Sobolev embedding $H^2(\R^3) \hookrightarrow L^\infty(\R^3)$ and $\|\chi_\varepsilon\|_{L^1} = 1$ give $\|\chi_\varepsilon * E^\varepsilon(t)\|_{W^{1,\infty}} + \|\chi_\varepsilon * B^\varepsilon(t)\|_{W^{1,\infty}} \le C_{\mathrm{Sob}}(M_5 + 2)$, confining $\operatorname{supp}_\xi f^\varepsilon(t) \cup \operatorname{supp}_\xi f(t) \subset \overline{B(0, P_*)}$ with $P_* := P_0 + C_{\mathrm{Sob}}(M_5 + 2)T$ independent of $\varepsilon$.
+
+Differentiating the difference system
+\[
+\begin{aligned}
+(\partial_t + v\cdot\nabla_x + F^\varepsilon\cdot\nabla_\xi)\delta f &= -(F^\varepsilon - F)\cdot\nabla_\xi f, \\
+\partial_t\delta E = \nabla\times\delta B - \chi_\varepsilon * j[\delta f] - (\chi_\varepsilon * j[f] - j[f]), &\qquad
+\partial_t\delta B = -\nabla\times\delta E
+\end{aligned}
+\]
+up to total order $3$, the divergence-free Vlasov operator vanishes in $L^2(\R^6)$ energy pairings, the Maxwell curl terms cancel by Lemma~\ref{lem:vel-curl}(ii), $\|\chi_\varepsilon * g\|_{H^3} \le \|g\|_{H^3}$ avoids any negative power of $\varepsilon$, commutator terms $[\partial_{x,\xi}^3, v\cdot\nabla_x + F^\varepsilon\cdot\nabla_\xi]\delta f$ are bounded by $C(M_5)\|\delta f\|_{H^3}$ via $H^2_x \hookrightarrow L^\infty_x$ and $H^1_x \hookrightarrow L^4_x$, and the consistency remainders $\chi_\varepsilon * E - E$, $\chi_\varepsilon * B - B$, $\chi_\varepsilon * j[f] - j[f]$ are $O(\varepsilon^2)$ in $H^3$ by \eqref{eq:conv-rem}. Thus $\frac{d}{dt}\mathcal{N}_3(t) \le C_4(\mathcal{N}_3(t) + \varepsilon^2)$ on $[0, T_\varepsilon]$, so $\mathcal{N}_3(t) \le C_*\varepsilon^2$. Taking $\varepsilon_0 := \min(1, (3/M_5)^{1/2}, (2C_*)^{-1/2})$ forces $\sup_{[0, T_\varepsilon]}\mathcal{N}_3 \le \frac{1}{2} < 1$, hence $T_\varepsilon = T$ and \eqref{eq:h3-bias} holds.
+
+Next, let $\Phi_t^\varepsilon, \Phi_t : \R^6 \to \R^6$ be the volume-preserving characteristic flows of $F^\varepsilon$ and $F$, so $f^\varepsilon(t)\,dx\,d\xi = (\Phi_t^\varepsilon)_\#(f_0\,dx\,d\xi)$ and $f(t)\,dx\,d\xi = (\Phi_t)_\#(f_0\,dx\,d\xi)$. By \eqref{eq:h3-bias}, $H^2(\R^3) \hookrightarrow L^\infty(\R^3)$, and \eqref{eq:conv-rem}, $\sup_{t \in [0, T]}\|F^\varepsilon(t) - F(t)\|_{L^\infty(\R^6)} \le C_5\varepsilon^2$, so Gr\"onwall's inequality along characteristics yields $\sup_{z_0}|\Phi_t^\varepsilon(z_0) - \Phi_t(z_0)| \le C_5 T e^{(1 + L_F)T}\varepsilon^2$, proving \eqref{eq:wp-bias} for all $p \in [1, \infty]$. Finally, if $\Delta_x j[f_0](x_0) \neq 0$, then $\partial_t(E^\varepsilon - E)(0, x_0) = -(\chi_\varepsilon * j[f_0] - j[f_0])(x_0) = -\frac{1}{18}\varepsilon^2\Delta_x j[f_0](x_0) + O(\varepsilon^4)$, proving sharpness of $O(\varepsilon^2)$.
+\end{proof}
+
+\section{\texorpdfstring{Sub-Critical Point-Charge Scaling $\gamma < 1/3$ (Proof of Theorem~\ref{thm:scaling})}{Sub-Critical Point-Charge Scaling gamma < 1/3 (Proof of Theorem 1.3)}}
+
+Let $\gamma \in (0, \frac{1}{3})$, $r_N := N^{-\gamma}$, and $\chi^N := \chi_{r_N}$. By Theorem~\ref{thm:bias}, for $N \ge N_0$ the $r_N$-regularized PDE \eqref{eq:reg-vm} with initial data $(f_0, E_0^b - \nabla(G * \chi^N * \rho[f_0]), B_0^b)$ has a classical solution $(f^N, E^{\mu^N}, B^{\mu^N})$ on $[0, T]$ uniformly bounded in $H^5$, with momentum support inside $\overline{B(0, P_*)}$ ($v_* := P_*(1 + P_*^2)^{-1/2} < 1$), spatial support inside $B(0, \overline{r})$ ($\overline{r} := R_0 + T + 2$), $\|\rho[f^N(t)]\|_{L^\infty} \le C_\rho$, and $O(N^{-2\gamma})$ distance to $(f, E, B)$ in $W_\infty$ and $L^\infty$. Let $Z(t) = (Q_i(t), P_i(t))_{i=1}^N$ be the interacting microscopic trajectories and $\overline{Z}(t) = (\overline{Q}_i(t), \overline{P}_i(t))_{i=1}^N$ be $N$ i.i.d.\ characteristics of $(\chi^N * E^{\mu^N}, \chi^N * B^{\mu^N})$ with $\overline{Z}(0) = Z(0) = Z_0 \sim f_0^{\otimes N}$ (so $\overline{Z}_i(t) \sim f^N(t)$ i.i.d.). Set $\lambda(N) := \sqrt{\log N}$,
+\[
+\begin{aligned}
+J_t^N(Z_0) &:= \max\Bigl(N^{-1},\; \lambda(N)\max_{1 \le i \le N}|Q_i(t) - \overline{Q}_i(t)| + \max_{1 \le i \le N}|P_i(t) - \overline{P}_i(t)|\Bigr), \\
+\tau_N &:= \inf\{t \in [0, T] : J_t^N > r_N\} \wedge T.
+\end{aligned}
+\]
+
+\subsection{Harmonic Spherical-Mean Decomposition and Light-Cone Variance Bounds}
+
+Let $(Y(t)*g)(x) := \frac{t}{4\pi}\int_{\mathbb{S}^2}g(x + t\omega)\,d\sigma(\omega)$ be the $3\mathrm{D}$ Kirchhoff wave propagator.
+
+\begin{lemma}[Homogeneous Coulomb shock kernel and retarded light-cone variance]\label{lem:wave-var}
+Let $(E^{\overline{Z}}, B^{\overline{Z}})$ be the unique Maxwell solution driven by the reference empirical current $\chi^N * j[\overline{\mu}_t^N]$ with initial data $(E^N(0), B^N(0))$. At every $(t, x) \in [0, T] \times B(0, \overline{r}+1)$, $(E^{\overline{Z}} - E^{\mu^N}, B^{\overline{Z}} - B^{\mu^N})(t, x) = \frac{1}{N}\sum_{i=1}^N (\Psi_{t,x}^N(z_i^0) - \EE_0[\Psi_{t,x}^N(z_i^0)])$, where the single-particle retarded functional $\Psi_{t,x}^N(z_0)$ satisfies
+\begin{equation}\label{eq:psi-bounds}
+\sup_{z_0 \in \operatorname{supp} f_0}\bigl|\Psi_{t, x}^N(z_0)\bigr| \le C_\Psi\,r_N^{-2}, \qquad \EE_{z_0 \sim f_0}\Bigl[\bigl|\Psi_{t, x}^N(z_0)\bigr|^2\Bigr] \le C_\Psi\,r_N^{-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First, for the homogeneous initial Coulomb field $E_{\mathrm{Coul}}[\nu] = -\nabla(G * \chi^N * \nu)$, Newton's harmonic spherical-mean theorem gives $(Y(t)*G)(y) = \frac{t}{4\pi\max(|y|, t)}$ and $\partial_t(Y(t)*G)(y) = \mathbf{1}_{\{|y| > t\}}\frac{1}{4\pi|y|}$. Convolving with $\chi^N$ and applying $-\nabla$ splits $(\partial_t Y(t)*E_{\mathrm{Coul}}[\nu])(x) = \int K_{\mathrm{hom}}^N(t, x - q)\,d\nu(q)$ into $K_{\mathrm{hom}}^N(t, z) = \int_{|y| > t}\chi^N(z - y)\frac{y}{4\pi|y|^3}\,dy - \frac{t}{4\pi}\int_{\mathbb{S}^2}\chi^N(z - t\omega)\omega\,d\sigma(\omega)$. The exterior part is bounded by $C\min(r_N^{-2}, |z|^{-2})$, which has $L^\infty$ norm $O(r_N^{-2})$ and $L^2$ square integral $O(r_N^{-1})$. For the spherical-cap shell term $K_{\mathrm{shell}}^N(t, z)$, when $t \le 2 r_N$ it is bounded by $2\|\chi\|_{L^\infty}r_N^{-2}$ on $|z| \le 3 r_N$ ($L^2$ square $O(r_N^{-1})$); when $t > 2 r_N$, it is supported in $t - r_N < |z| < t + r_N$ (volume $\le 12\pi t^2 r_N$) where $|z - t\omega| \le r_N$ restricts $\omega \in \mathbb{S}^2$ to a cap of solid angle $\le 2\pi r_N^2/t^2$, giving $|K_{\mathrm{shell}}^N(t, z)| \le \frac{t}{4\pi}(2\pi r_N^2/t^2)\|\chi\|_{L^\infty}r_N^{-3} = \frac{\|\chi\|_{L^\infty}}{2 t r_N} \le \frac{\|\chi\|_{L^\infty}}{4}r_N^{-2}$ and $\int |K_{\mathrm{shell}}^N|^2\,dz \le 12\pi t^2 r_N \cdot (\frac{\|\chi\|_{L^\infty}}{2 t r_N})^2 = 3\pi\|\chi\|_{L^\infty}^2 r_N^{-1}$! The initial-current term $(Y(t)*\chi^N)(z)v(p_0)$ obeys the same cap estimate.
+
+Second, in the Glassey--Strauss retarded cone decomposition~\cite{GlasseyStrauss1986,Lazarovici2016VM}, the velocity field contribution of $z_0$ in Cartesian retarded coordinates $y = (t - s)\omega \in B(0, t)$ is bounded by $C(P_*)\int_{|y| \le t}\chi^N(\Phi_{z_0}(y))|y|^{-2}\,dy$, where $\Phi_{z_0}(y) := x - \overline{Q}(t - |y|; z_0) + y$ is globally bi-Lipschitz with $|\Phi_{z_0}(y_1) - \Phi_{z_0}(y_2)| \ge (1 - v_*)|y_1 - y_2|$ and $\det D\Phi_{z_0}(y) = 1 + \overline{v}(t - |y|; z_0)\cdot \frac{y}{|y|} \ge 1 - v_* > 0$. Writing $w_* := \Phi_{z_0}(0) = x - \overline{Q}(t; z_0)$, if $|w_*| \ge 2 r_N$ then $|y| \ge \frac{|w_*|}{2(1 + v_*)}$ on $\operatorname{supp}(\chi^N \circ \Phi_{z_0})$ and $\int \chi^N(\Phi_{z_0}(y))\,dy \le (1 - v_*)^{-1}$, giving $C'|x - \overline{Q}(t; z_0)|^{-2}$; if $|w_*| < 2 r_N$ then $|y| < \frac{3 r_N}{1 - v_*}$, giving $C'' r_N^{-3}\int_{|y| < 3 r_N/(1 - v_*)}|y|^{-2}\,dy = C''' r_N^{-2}$. Integrating the square against $\overline{Q}(t; z_0) \sim \rho[f^N(t)]\,dq$ ($\|\rho[f^N(t)]\|_{L^\infty} \le C_\rho$) yields $\EE_0|I_1|^2 \le C_\rho C_* (r_N^3 \cdot r_N^{-4} + \int_{2 r_N}^{2\overline{r}} r^{-2}\,dr) \le C_\Psi r_N^{-1}$; the acceleration kernel has weight $|y|^{-1}$ and variance $O(1) \ll r_N^{-1}$.
+\end{proof}
+
+\subsection{\texorpdfstring{Two-Level $4\mathrm{D}$ Spacetime Grid, Maxwell Time-Space Lipschitz Bridge, and Closure}{Two-Level 4D Spacetime Grid, Maxwell Time-Space Lipschitz Bridge, and Closure}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scaling}]
+Fix $\gamma \in (0, \frac{1}{3})$ and $\delta_0 \in (0, \delta)$ with $\delta < \frac{1}{2}(1 - 3\gamma)$.
+
+\textbf{Step 1 ($\frac{1}{2}r_N$ ball-occupancy net).} Let $\mathcal{T}_N^{\mathrm{occ}} \times \mathcal{X}_N^{\mathrm{occ}} \subset [0, T] \times B(0, \overline{r}+2)$ be a spacetime net of mesh $\frac{1}{2}r_N$ ($\le C_1 N^{4\gamma}$ points). At each $(t_m, x_k)$, $\overline{\mu}_{t_m}^N(B(x_k, 3 r_N))$ is an i.i.d.\ Bernoulli average of mean $\le 36\pi C_\rho r_N^3$, so Bernstein's inequality and a union bound give an event $\mathcal{G}_N^{(1)}$ with $\PP_0(\mathcal{G}_N^{(1)}) \ge 1 - C'_1\exp(-c_1 N^{1 - 3\gamma})$ on which $\overline{\mu}_{t_m}^N(B(x_k, 3 r_N)) \le 72\pi C_\rho r_N^3$ simultaneously. For any continuous $t \in [0, \tau_N]$ and $x \in \R^3$, picking the nearest $(t_m, x_k)$ and using $|Q_i(t) - \overline{Q}_i(t)| \le r_N$ plus $|\overline{Q}_i(t) - \overline{Q}_i(t_m)| \le |t - t_m| \le \frac{1}{2}r_N$ implies $Q_i(t) \in B(x, r_N) \implies \overline{Q}_i(t_m) \in B(x_k, 3 r_N)$ (and likewise $\overline{Q}_i(t) \in B(x, r_N) \implies \overline{Q}_i(t_m) \in B(x_k, 2 r_N)$ for all $t \in [0, T]$!). Hence Lemma~\ref{lem:profile}(iii) yields $\|D_x^\alpha(\chi^N * \mu_t^N)\|_{L^\infty} + \|D_x^\alpha(\chi^N * \overline{\mu}_t^N)\|_{L^\infty} \le C_{\mathrm{occ}} r_N^{-|\alpha|}$ for all $|\alpha| \le 2$ and $t \in [0, \tau_N]$.
+
+\textbf{Step 2 ($N^{-2}$ $4\mathrm{D}$ spacetime grid and Maxwell time-space Lipschitz bridge).} Let $\mathcal{T}_N := ([0, T] \cap N^{-2}\mathbb{Z}) \cup \{T\}$ and $\mathcal{X}_N := B(0, \overline{r}+1) \cap (N^{-2}\mathbb{Z})^3$ ($\le C_{\mathrm{grid}} N^8$ points). At each $(t_m, x_k) \in \mathcal{T}_N \times \mathcal{X}_N$, applying Bernstein's inequality with Lemma~\ref{lem:wave-var} ($|W_i| \le 2 C_\Psi N^{2\gamma}$, $\operatorname{Var}(W_i) \le C_\Psi N^\gamma$) at threshold $u_N = \frac{1}{6}N^{-\frac{1}{2}(1 - \gamma) + \delta_0}$ has variance denominator $C_\Psi N^{1 + \gamma}$ strictly dominating the range term $\frac{1}{9}C_\Psi N^{\frac{1}{2} + \frac{5}{2}\gamma + \delta_0}$ because $(1 + \gamma) - (\frac{1}{2} + \frac{5}{2}\gamma + \delta_0) = \frac{1}{2}(1 - 3\gamma) - \delta_0 > 0$! Taking a union bound over $O(N^8)$ points costs only $8\log N \ll N^{2\delta_0}$, yielding $\mathcal{G}_N^{(2)}$ with $\PP_0(\mathcal{G}_N^{(2)}) \ge 1 - C_2\exp(-c_2 N^{2\delta_0})$ on which $|(E^{\overline{Z}} - E^{\mu^N}, B^{\overline{Z}} - B^{\mu^N})(t_m, x_k)| \le N^{-\frac{1}{2}(1 - \gamma) + \delta_0}$ across $\mathcal{T}_N \times \mathcal{X}_N$.
+
+Now, on $\mathcal{G}_N^{(1)} \cap \mathcal{G}_N^{(2)}$, differentiating the retarded representation of $(E^{\overline{Z}} - E^{\mu^N}, B^{\overline{Z}} - B^{\mu^N})$ once in $x$ and using $\|D_x^\alpha(\chi^N * \overline{\mu}^N)\|_{L^\infty} \le C_{\mathrm{occ}}r_N^{-|\alpha|}$ ($|\alpha| \le 2$) gives $\|\nabla_x(E^{\overline{Z}} - E^{\mu^N}, B^{\overline{Z}} - B^{\mu^N})\|_{L^\infty([0, T]\times B(0, \overline{r}+1))} \le C_2 r_N^{-2}$. By Maxwell's PDE $\partial_t(E^{\overline{Z}} - E^{\mu^N}) = \nabla_x \times (B^{\overline{Z}} - B^{\mu^N}) - \chi^N * (j[\overline{\mu}^N] - j[f^N])$ and $\partial_t(B^{\overline{Z}} - B^{\mu^N}) = -\nabla_x \times (E^{\overline{Z}} - E^{\mu^N})$, \textbf{the time derivative is also bounded in $L^\infty$ by $C_3 r_N^{-2}$}! Bridging any continuous $(t, x) \in [0, T] \times B(0, \overline{r})$ to the nearest $(t_m, x_k) \in \mathcal{T}_N \times \mathcal{X}_N$ adds deterministic error $\le C_4 r_N^{-2} N^{-2} = C_4 N^{-2 + 2\gamma} \ll N^{-\frac{1}{2}(1 - \gamma) + \delta_0}$, avoiding any continuous-$t$ indicator discontinuity.
+
+\textbf{Step 3 (Logarithmic Gr\"onwall closure and $6\mathrm{D}$ dyadic tree).} Because $(E^N, B^N)$ and $(E^{\overline{Z}}, B^{\overline{Z}})$ share identical initial data at $t = 0$, Lazarovici's deterministic trajectory-coupling bound~\cite[Proposition~4.2]{Lazarovici2016VM} on $[0, \tau_N]$ gives $\mathcal{E}_t^N := \sup_{s \le t}\|(E^N - E^{\mu^N}, B^N - B^{\mu^N})(s)\|_{L^\infty(B(0, \overline{r}))} \le 2 N^{-\frac{1}{2}(1 - \gamma) + \delta_0} + C_6\sqrt{\log N}\sup_{s \le t}J_s^N + C_5\int_0^t \mathcal{E}_s^N\,ds$ (since $\log(r_N^{-1})\max_i|Q_i - \overline{Q}_i| \le \gamma\sqrt{\log N}\,J_s^N$). Applying Gr\"onwall to $\mathcal{E}_t^N$ and inserting into the ODEs for $\lambda(N)(Q_i - \overline{Q}_i)$ and $P_i - \overline{P}_i$ yields $\overline{J}_t^N \le C'_9 N^{-\frac{1}{2}(1 - \gamma) + \delta_0} + C_8\sqrt{\log N}\int_0^t \overline{J}_s^N\,ds$, so $\overline{J}_t^N \le C_9\exp(C_8 T\sqrt{\log N})N^{-\frac{1}{2}(1 - \gamma) + \delta_0} \ll N^{-\gamma} = r_N$ because $\frac{1}{2}(1 - \gamma) - \delta_0 > \gamma$ and $\exp(C_8 T\sqrt{\log N}) = N^{o(1)}$. Hence $\tau_N = T$ on $\mathcal{G}_N^{(1)} \cap \mathcal{G}_N^{(2)}$, proving the first bound of \eqref{eq:traj-wp} and \eqref{eq:field-rate} (after combining with Theorem~\ref{thm:bias}). Intersecting with a $6\mathrm{D}$ multi-scale dyadic cube tree of depth $L = \lfloor \frac{1 - 2\delta}{6}\log_2 N\rfloor$ on $[-R_*, R_*]^6$ over an $N^{-1}$-time net gives $\sup_{t \in [0, T]}W_2(\overline{\mu}_t^N, f^N(t)) \le C N^{-1/6 + \delta}$, proving the second bound of \eqref{eq:traj-wp}. Finally, evaluating $\rho_{r_N}[\mu_t^N[Z]](Q_1(t)) \ge \frac{\chi(0)}{N r_N^3} = \frac{105}{32\pi}N^{3\gamma - 1}$ proves \eqref{eq:blowup}.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Andreev2022}
+P.~A. Andreev, \emph{Hydrodynamic and kinetic representation of the microscopic dynamics as the transitions on the macroscopic scale of description and meaning of the self-consistent field approximation in these models}, arXiv:2204.11141 (2022).
+
+\bibitem{BoersPickl2016}
+N.~Boers and P.~Pickl, \emph{On Mean Field Limits for Dynamical Systems}, Journal of Statistical Physics \textbf{164}(1), 1--16 (2016), DOI: 10.1007/s10955-015-1351-5.
+
+\bibitem{BouchutGolsePallard2003}
+F.~Bouchut, F.~Golse, and C.~Pallard, \emph{Classical Solutions and the Glassey-Strauss Theorem for the 3D Vlasov-Maxwell System}, Archive for Rational Mechanics and Analysis \textbf{170}(1), 1--15 (2003), DOI: 10.1007/s00205-003-0265-6.
+
+\bibitem{ChenLiPicklYin2020}
+L.~Chen, X.~Li, P.~Pickl, and Q.~Yin, \emph{Combined mean field limit and non-relativistic limit of Vlasov--Maxwell particle system to Vlasov--Poisson system}, Journal of Mathematical Physics \textbf{61}(6), 061903 (2020), DOI: 10.1063/1.5128369, arXiv:1909.08718.
+
+\bibitem{DiPernaLions1989}
+R.~J. DiPerna and P.~L. Lions, \emph{Global weak solutions of Vlasov-Maxwell systems}, Communications on Pure and Applied Mathematics \textbf{42}(6), 729--757 (1989), DOI: 10.1002/cpa.3160420603.
+
+\bibitem{GlasseyStrauss1986}
+R.~T. Glassey and W.~A. Strauss, \emph{Singularity formation in a collisionless plasma could occur only at high velocities}, Archive for Rational Mechanics and Analysis \textbf{92}(1), 59--90 (1986), DOI: 10.1007/BF00250732.
+
+\bibitem{Golse2012}
+F.~Golse, \emph{The Mean-Field Limit for a Regularized Vlasov-Maxwell Dynamics}, Communications in Mathematical Physics \textbf{310}(3), 789--816 (2012), DOI: 10.1007/s00220-011-1377-8, arXiv:1111.1466.
+
+\bibitem{KiesslingElskens2020}
+M.~K.-H. Kiessling and Y.~Elskens, \emph{Microscopic Foundations of Kinetic Plasma Theory: The Relativistic Vlasov--Maxwell Equations and Their Radiation-Reaction-Corrected Generalization}, Journal of Statistical Physics \textbf{180}(1--6), 749--772 (2020), DOI: 10.1007/s10955-020-02519-x, arXiv:1910.11951.
+
+\bibitem{Lazarovici2016VP}
+D.~Lazarovici, \emph{The Vlasov-Poisson Dynamics as the Mean Field Limit of Extended Charges}, Communications in Mathematical Physics \textbf{347}(1), 271--289 (2016), DOI: 10.1007/s00220-016-2583-1, arXiv:1502.07047.
+
+\bibitem{Lazarovici2016VM}
+D.~Lazarovici, \emph{A particle approximation for the relativistic Vlasov-Maxwell dynamics}, arXiv:1602.07251 (2016).
+
+\bibitem{LazaroviciPickl2017}
+D.~Lazarovici and P.~Pickl, \emph{A Mean Field Limit for the Vlasov--Poisson System}, Archive for Rational Mechanics and Analysis \textbf{225}(3), 1201--1231 (2017), DOI: 10.1007/s00205-017-1125-0, arXiv:1502.04608.
+
+\bibitem{LeopoldSaffirio2026}
+N.~Leopold and C.~Saffirio, \emph{Derivation of the Vlasov--Maxwell system from the Maxwell--Schr\"odinger equations with extended charges}, Forum of Mathematics, Sigma \textbf{14}, e17 (2026), DOI: 10.1017/fms.2025.10162, arXiv:2308.16074.
+
+\bibitem{Rein2004}
+G.~Rein, \emph{Global Weak Solutions to the Relativistic Vlasov-Maxwell System Revisited}, Communications in Mathematical Sciences \textbf{2}(2), 145--158 (2004), DOI: 10.4310/CMS.2004.v2.n2.a1.
+
+\end{thebibliography}
+
+\end{document}

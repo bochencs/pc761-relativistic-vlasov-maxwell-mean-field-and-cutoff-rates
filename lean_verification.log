@@ -1,0 +1,32 @@
+=== Lean toolchain ===
+Lean (version 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+=== Submission byte-size & official pre-screen scan ===
+Static pre-screen PASS (110890 bytes; 0 sorry, 0 native_decide, 0 custom axioms, 0 forbidden directives).
+=== Building Solution (-DwarningAsError=true) ===
+⚠ [9047/9048] Built Solution (41s)
+warning: Solution.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (9048 jobs).
+=== Transitive axiom audit (#print axioms) ===
+'regularized_maxwell_characteristic_field_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC000761Proof.norm_velocity_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC000761Proof.inner_curl_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC000761Proof.l2Norm_force_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC000761Proof.l2Norm_currentDensity_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+=== Official lake comparator declaration-by-declaration kernel replay ===
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+⚠ [9047/9048] Built Challenge (6.0s)
+warning: Challenge.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Challenge.lean:108:8: declaration uses `sorry`
+Build completed successfully (9048 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, regularized_maxwell_characteristic_field_stability, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+⚠ [9047/9048] Replayed Solution
+warning: Solution.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (9048 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, regularized_maxwell_characteristic_field_stability, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+=== ALL PC-761 FORMAL VERIFICATION CHECKS PASSED ===
